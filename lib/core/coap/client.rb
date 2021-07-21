@@ -11,7 +11,7 @@ module CoRE
       end
 
       attr_accessor :max_payload, :host, :port, :scheme, :logger, :io, :dtls
-      attr_accessor :client_cert, :client_key
+      attr_accessor :client_cert, :client_key, :dtlsctx
 
       # @param  options   Valid options are (all optional): max_payload
       #                   (maximum payload size, default 256), max_retransmit
@@ -189,6 +189,14 @@ module CoRE
         @client_key = x
       end
 
+      def io
+        @io ||= make_io_channel
+      end
+
+      def dtlsctx
+        @dtlxctx ||= OpenSSL::SSL::DTLSContext.new
+      end
+
       private
 
       def make_io_channel
@@ -198,29 +206,24 @@ module CoRE
         sock   = Celluloid::IO::UDPSocket.new(usock)
 
         if @scheme == :coaps
-          sslctx = OpenSSL::SSL::DTLSContext.new
           #sslctx.min_version = OpenSSL::SSL::TLS1_1_VERSION
 
           # need a way to get at this setting too.
-          sslctx.verify_mode = OpenSSL::SSL::VERIFY_NONE
+          self.dtlsctx.verify_mode = OpenSSL::SSL::VERIFY_NONE
 
           if @client_cert
-            sslctx.cert = @client_cert
-            sslctx.key  = @client_key
+            self.dtlsctx.cert = @client_cert
+            self.dtlsctx.key  = @client_key
           end
 
           # XXX consider if DTLS handshake should be done here?
-          @dtls              = OpenSSL::SSL::DTLSSocket.new(usock, sslctx)
-          @options[:socket]  = @dtls
+          @dtls               = OpenSSL::SSL::DTLSSocket.new(usock, sslctx)
+          @options[:socket]   = @dtls
           @options[:iosocket] = sock
         else
           @options[:socket] = sock
         end
         @options[:socket]
-      end
-
-      def io
-        @io ||= make_io_channel
       end
 
       def client_send_blocks(method: :client,
@@ -368,8 +371,6 @@ module CoRE
 
         recv_parsed
       end
-
-      private
 
       # Decode CoAP URIs.
       def decode_uri(uri)
