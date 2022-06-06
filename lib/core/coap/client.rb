@@ -174,7 +174,11 @@ module CoRE
 
       def peer_cert
         raise NotDTLSSocket unless @scheme == :coaps
-        @dtls.peer_cert
+
+        # here, we actually need to initiate the connection first.
+        io.connect
+
+        @dtls.try(:peer_cert)
       end
 
       def client_cert=(x)
@@ -217,9 +221,10 @@ module CoRE
           end
 
           # XXX consider if DTLS handshake should be done here?
-          @dtls               = OpenSSL::SSL::DTLSSocket.new(usock, sslctx)
+          @dtls               = OpenSSL::SSL::DTLSSocket.new(usock, self.dtlsctx)
           @options[:socket]   = @dtls
           @options[:iosocket] = sock
+
         else
           @options[:socket] = sock
         end
@@ -257,6 +262,7 @@ module CoRE
           # Set final payload.
           message.payload = block.data
 
+          @logger.debug "sending message #{message.inspect}"
           recv_parsed = transmission.request(message, host, port)
 
           # Wait for answer and retry sending message if timeout reached.
@@ -343,6 +349,7 @@ module CoRE
                                                          coapoptions: coapoptions)
         else
           # nothing to send, just a GET
+          @logger.debug "Sending message #{message.inspect} for GET"
           @transmission, recv_parsed = Transmission.request(message, host, port, coapoptions)
           log_message(:received_message, recv_parsed)
         end
