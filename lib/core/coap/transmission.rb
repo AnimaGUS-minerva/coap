@@ -16,6 +16,8 @@ module CoRE
         @max_retransmit   = options[:max_retransmit] || 4
         @recv_timeout     = options[:recv_timeout]   || DEFAULT_RECV_TIMEOUT
         @socket           = options[:socket]
+        # remove it from the options so that it does not go out?
+        options.delete(:socket)
         @force_ipv6       = !!options[:force_ipv6]
 
         @retransmit       = if options[:retransmit].nil?
