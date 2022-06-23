@@ -21,8 +21,10 @@ energy and building automation.
 
 Additionally supported extensions of the CoAP protocol:
 
-* [Blockwise Transfer](http://tools.ietf.org/html/draft-ietf-core-block-14)
-* [Observe](http://tools.ietf.org/html/draft-ietf-core-observe-13)
+* [RFC7959:Blockwise Transfer](https://www.rfc-editor.org/info/rfc7959)
+* [RFC7641:Observe](https://www.rfc-editor.org/info/rfc7641)
+
+Note that [RFC9177:Block-Wise Transfer Options Supporting Robust Transmission](https://www.rfc-editor.org/info/rfc9177) is not supported.
 
 ## Install
 
