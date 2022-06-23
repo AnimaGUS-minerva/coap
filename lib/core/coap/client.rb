@@ -350,7 +350,7 @@ module CoRE
         else
           # nothing to send, just a GET
           @logger.debug "Sending message #{message.inspect} for GET"
-          @transmission, recv_parsed = Transmission.request(message, host, port, coapoptions)
+          @transmission, recv_parsed = Transmission.request(message, host, port)
           log_message(:received_message, recv_parsed)
         end
 
@@ -389,22 +389,21 @@ module CoRE
         uri
       end
 
-      def initialize_message(method, uri_scheme, path, query = nil, payload = nil)
+      def initialize_message(method, uri_scheme, path, query = nil, payload = nil, coapoptions={})
         mid = SecureRandom.random_number(0xffff)
 
         scheme = uri_scheme
-        options = {
-          uri_path: CoAP.path_decode(path),
-        }
+
+        coapoptions[:uri_path] = CoAP.path_decode(path)
 
         unless @options[:token] == false
-          options[:token] = SecureRandom.random_number(0xffffffff)
+          coapoptions[:token] = SecureRandom.random_number(0xffffffff)
         end
 
         unless query.nil?
-          options[:uri_query] = CoAP.query_decode(query)
+          coapoptions[:uri_query] = CoAP.query_decode(query)
         end
-        Message.new({ :options => options,
+        Message.new({ :options => coapoptions,
                       :payload => payload,
                       :scheme  => scheme,
                       :tt      => :con,
