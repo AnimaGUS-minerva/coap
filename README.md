@@ -89,4 +89,3 @@ The code is published under the MIT license (see the LICENSE file).
 * Simon Frerichs
 * [henning mueller](https://nning.io)
 * [Michael Richardson](https://www.sandelman.ca/mcr)
-
