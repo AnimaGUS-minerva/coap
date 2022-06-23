@@ -40,6 +40,10 @@ Or install it yourself as:
 
     $ gem install coap
 
+## Running Test cases
+
+Note that celluloid is locked at 0.17 until an update to the code is done.
+
 ## Usage
 
 ### In your Application
@@ -84,3 +88,5 @@ The code is published under the MIT license (see the LICENSE file).
 * Carsten Bormann
 * Simon Frerichs
 * [henning mueller](https://nning.io)
+* [Michael Richardson](https://www.sandelman.ca/mcr)
+
