@@ -28,6 +28,7 @@ module CoRE
         "application/vnd.ocf+cbor"       => 10000,# [Michael_Koster]
         "application/vnd.oma.lwm2m+tlv"  => 11542,# [OMA-TS-LightweightM2M-V1_0]
         "application/vnd.oma.lwm2m+json" => 11543,# [OMA-TS-LightweightM2M-V1_0]
+        "application/voucher-cose+cbor"  => 836,  # draft-ietf-anima-constrained-voucher
       }
 
       def self.content_type_mapper(ct)

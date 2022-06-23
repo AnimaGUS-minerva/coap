@@ -17,6 +17,7 @@
 101: 'application/cose-key'
 102: 'application/cose-key-set'
 256: 'application/coap-group+json'
+836: 'application/voucher-cose+cbor'
 10000: 'application/vnd.ocf+cbor'
 11542: 'application/vnd.oma.lwm2m+tlv'
 11543: 'application/vnd.oma.lwm2m+json'
