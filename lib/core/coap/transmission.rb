@@ -88,7 +88,7 @@ module CoRE
 
       # Send +message+ (retransmit if necessary) and wait for answer. Returns
       # answer.
-      def request(message, host, port = CoAP::PORT)
+      def request(message, host, port = CoAP::PORT, options = {})
         #byebug if @client_debug
         retry_count = 0
         retransmit = @retransmit && message.tt == :con
@@ -164,7 +164,6 @@ module CoRE
           else
             transmission = from_host(host, options)
           end
-          options.delete(:socket)
           return transmission
         end
 
