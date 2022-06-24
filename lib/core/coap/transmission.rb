@@ -61,15 +61,16 @@ module CoRE
         flags = mid.nil? ? 0 : Socket::MSG_PEEK
 
         #byebug if @client_debug
-        sleep 0.25
+        #sleep 0.25
         data = Timeout.timeout(timeout) do
           @socket.recvfrom(1152, flags)
         end
 
         answer = CoAP.parse(data[0].force_encoding('BINARY'))
 
-        # what is this read for?
-        if mid == answer.mid and !@client_debug
+        # this second deals with the case where the server answers, but without
+        # including the data, which comes in the next packet
+        if mid == answer.mid
           Timeout.timeout(1) { @socket.recvfrom(1152) }
         end
 
