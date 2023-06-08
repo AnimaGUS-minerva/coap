@@ -116,7 +116,7 @@ module CoRE
 
       def path_decode(path)
         # Needs -1 to avoid eating trailing slashes!
-        a = path.split('/', -1) 
+        a = path.split('/', -1)
 
         return a if a.empty?
 
@@ -125,7 +125,7 @@ module CoRE
         end
 
         # Special case for '/'
-        return [] if a[1] == '' 
+        return [] if a[1] == ''
 
         a[1..-1].map { |el| percent_decode(el) }
       end

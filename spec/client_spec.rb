@@ -34,6 +34,14 @@ describe Client do
             expect(answer.payload).to eq(payload)
           end
 
+          it 'should set the content-format' do
+            answer = subject.post('/large-create', host, nil, payload,
+                                  {:content_format => 836 } # "application/voucher-cose+cbor"
+                                  )
+
+            expect(answer.mcode).to eq([2, 1])
+          end
+
           it 'should work with UTF8 payload' do
             answer = subject.post('/large-create', host, nil, payload_utf8)
             expect(answer.mcode).to eq([2, 1])

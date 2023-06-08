@@ -30,7 +30,7 @@ module CoRE
         when :coap
           nil
         when :coaps
-          defport = CoAP::DTLS_PORT
+          defport = CoAP::PORT_DTLS
         end
 
         @port = options[:port] || defport
@@ -350,7 +350,7 @@ module CoRE
         else
           # nothing to send, just a GET
           @logger.debug "Sending message #{message.inspect} for GET"
-          @transmission, recv_parsed = Transmission.request(message, host, port)
+          @transmission, recv_parsed = Transmission.request(message, host, port, coapoptions)
           log_message(:received_message, recv_parsed)
         end
 

@@ -11,29 +11,33 @@ module CoRE
 
       attr_accessor :max_retransmit, :recv_timeout
       attr_reader :address_family, :socket
+      attr_accessor :coapoptions
 
       def initialize(options = {})
-        @max_retransmit   = options[:max_retransmit] || 4
-        @recv_timeout     = options[:recv_timeout]   || DEFAULT_RECV_TIMEOUT
-        @socket           = options[:socket]
+        options = options.clone
+        @max_retransmit   = options.delete(:max_retransmit) || 2
+        @recv_timeout     = options.delete(:recv_timeout)   || DEFAULT_RECV_TIMEOUT
+        @socket           = options.delete(:socket)
         # remove it from the options so that it does not go out?
         options.delete(:socket)
-        @force_ipv6       = !!options[:force_ipv6]
+        @force_ipv6       = !!options.delete(:force_ipv6)
 
-        @retransmit       = if options[:retransmit].nil?
+        @retransmit       = if options.delete(:retransmit).nil?
                               true
                             else
-                              !!options[:retransmit]
+                              !!options.delete(:retransmit)
                             end
 
         if @socket
           @socket_class   = @socket.class
           @address_family = @socket.addr.first
         else
-          @socket_class   = options[:socket_class]   || Celluloid::IO::UDPSocket
-          @address_family = options[:address_family] || Socket::AF_INET6
+          @socket_class   = options.delete(:socket_class)   || Celluloid::IO::UDPSocket
+          @address_family = options.delete(:address_family) || Socket::AF_INET6
           @socket         = @socket_class.new(@address_family)
         end
+
+        @coapoptions = options
 
         # http://lists.apple.com/archives/darwin-kernel/2014/Mar/msg00012.html
         if OS.osx? && ipv6?
@@ -43,7 +47,6 @@ module CoRE
           s = @socket.to_io rescue @socket
           s.setsockopt(:IPPROTO_IPV6, :IPV6_MULTICAST_IF, [ifindex].pack('i_'))
         end
-
         @socket
       end
 
@@ -89,10 +92,12 @@ module CoRE
 
       # Send +message+ (retransmit if necessary) and wait for answer. Returns
       # answer.
-      def request(message, host, port = CoAP::PORT, options = {})
-        #byebug if @client_debug
+      def request(message, host, port = CoAP::PORT, options = @coapoptions)
+        byebug if @client_debug
         retry_count = 0
         retransmit = @retransmit && message.tt == :con
+
+        message.options.merge!(options)
 
         begin
           sendmsg(message, host, port)
